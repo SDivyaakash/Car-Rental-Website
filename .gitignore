@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.vscode/
+bookings.json
+drivex.db
+data/
+npm-debug.log*
+public/images/GATE RECEPT.pdf

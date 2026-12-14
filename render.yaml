@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: car-rental-app
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: OWNER_ID
+        sync: false
+      - key: OWNER_PASSWORD
+        sync: false

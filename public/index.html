@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DRIVEX | Premium Luxury Rentals</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <!-- SheetJS for exporting data to Excel (.xlsx) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(0.5deg); }
+        }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .animated-gradient-text {
+            background-size: 200% auto;
+            animation: gradient-shift 4s ease infinite;
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(139, 92, 246, 0.15);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .glass-card:hover {
+            border-color: rgba(168, 85, 247, 0.6);
+            transform: translateY(-10px) scale(1.01);
+            box-shadow: 0 20px 40px -15px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-glow { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .btn-glow:hover {
+            box-shadow: 0 0 25px rgba(168, 85, 247, 0.7);
+            transform: scale(1.03);
+        }
+        .btn-glow:active { transform: scale(0.97); }
+    
+        /* Make the calendar icon visible on dark date inputs */
+        input[type="date"] { color-scheme: dark; }
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(72%) sepia(60%) saturate(1800%) hue-rotate(215deg) brightness(105%);
+            opacity: 1;
+            cursor: pointer;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator:hover { filter: invert(1); }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-purple-500 selection:text-white overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav class="border-b border-purple-900/30 bg-slate-950/80 backdrop-blur-xl fixed top-0 w-full z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-indigo-400 animated-gradient-text flex items-center gap-2">
+                <i data-lucide="zap" class="w-6 h-6 text-purple-400 animate-pulse"></i> DRIVEX
+            </div>
+            <div class="space-x-4 md:space-x-6 text-sm font-semibold text-slate-300 flex items-center">
+                <a href="#fleet" class="hover:text-purple-400 transition">Fleet</a>
+                <a href="#cancel" class="hover:text-red-400 transition">Cancel Booking</a>
+                <!-- Owner Login Trigger -->
+                <button onclick="toggleOwnerModal(true)" class="hover:text-purple-400 transition flex items-center gap-1 cursor-pointer">
+                    <i data-lucide="lock" class="w-4 h-4 text-purple-400"></i> Owner Login
+                </button>
+                <a href="#booking" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white px-5 py-2 rounded-full font-bold btn-glow transition inline-block">Book Now</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+            <div data-aos="fade-right">
+                <span class="bg-purple-500/10 border border-purple-500/30 text-purple-400 text-xs font-bold px-3.5 py-1.5 rounded-full uppercase tracking-widest inline-flex items-center gap-1.5 mb-4">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 animate-spin"></i> Premium Luxury Rentals
+                </span>
+                <h1 class="text-4xl md:text-6xl font-black leading-tight">
+                    Unleash Pure <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-indigo-400 to-pink-400 animated-gradient-text">Performance.</span>
+                </h1>
+                <p class="text-slate-400 mt-4 text-lg">Experience exotic supercars, luxury SUVs, and high-performance electric vehicles. Delivered directly to you with zero hassle.</p>
+                <!-- Trip dates: syncs automatically with the booking form -->
+                <div class="mt-8 bg-slate-900/80 border border-purple-900/40 rounded-2xl p-5 backdrop-blur-xl">
+                    <p class="text-xs font-extrabold text-purple-400 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                        <i data-lucide="calendar-days" class="w-4 h-4"></i> When do you need the car?
+                    </p>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="heroStartDate" class="block text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">Pick-up Date</label>
+                            <input type="date" id="heroStartDate" onchange="syncFromHero()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition">
+                        </div>
+                        <div>
+                            <label for="heroEndDate" class="block text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">Return Date</label>
+                            <input type="date" id="heroEndDate" onchange="syncFromHero()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition">
+                        </div>
+                    </div>
+                    <button type="button" onclick="checkAvailability()" class="mt-4 w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold px-6 py-3 rounded-xl btn-glow transition flex items-center justify-center gap-2">
+                        <i data-lucide="search" class="w-4 h-4"></i> Check Availability
+                    </button>
+                </div>
+                <div class="flex items-center gap-4 mt-6">
+                    <a href="#fleet" class="text-purple-400 hover:text-purple-300 font-bold transition">or browse the full fleet &rarr;</a>
+                </div>
+            </div>
+            <div data-aos="fade-left" class="relative">
+                <div class="absolute -inset-2 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-3xl blur-2xl opacity-30 animate-pulse"></div>
+                <img src="./images/my-car.png" alt="Supercar" class="relative rounded-2xl shadow-2xl border border-purple-900/40 w-full object-cover animate-float">
+            </div>
+        </div>
+    </header>
+
+    <!-- Always-Available Cancellation Section -->
+    <section id="cancel" class="py-12 bg-slate-900/80 border-y border-purple-900/30">
+        <div class="max-w-3xl mx-auto px-6 text-center" data-aos="fade-up">
+            <div class="inline-flex items-center justify-center p-3 bg-red-500/10 border border-red-500/30 rounded-2xl mb-4 text-red-400">
+                <i data-lucide="x-circle" class="w-6 h-6"></i>
+            </div>
+            <h2 class="text-2xl md:text-3xl font-black text-white mb-2">Cancel Your Reservation</h2>
+            <p class="text-slate-400 text-sm mb-6">Enter your Booking ID anytime to instantly cancel an existing reservation.</p>
+            
+            <form onsubmit="handleUserCancel(event)" class="flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
+                <input type="text" id="userBookingIdInput" required placeholder="ENTER BOOKING ID (E.G. BK-X78A21)" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-3.5 text-white uppercase focus:outline-none focus:border-red-500 font-mono tracking-wider transition">
+                <button type="submit" class="bg-red-600 hover:bg-red-500 text-white font-extrabold px-8 py-3.5 rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-red-900/20">
+                    <i data-lucide="x-circle" class="w-5 h-5"></i> Cancel Booking
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Fleet Section -->
+    <section id="fleet" class="py-20 bg-slate-900/40">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-3xl md:text-5xl font-black">Our Exclusive Fleet</h2>
+                <p class="text-slate-400 mt-3 text-lg">Select dates in the form below to check real-time vehicle availability.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="fleetGrid"></div>
+        </div>
+    </section>
+
+    <!-- Booking Section -->
+    <section id="booking" class="py-20 border-t border-purple-900/20">
+        <div class="max-w-5xl mx-auto px-6" data-aos="zoom-in-up">
+            <h2 class="text-3xl md:text-4xl font-black text-center mb-2">Reserve Your Car</h2>
+            <p class="text-slate-400 text-center mb-12">Fill in your information to send a reservation request directly to the fleet owner.</p>
+
+            <div class="grid lg:grid-cols-3 gap-8 bg-slate-900/80 border border-purple-900/30 p-8 rounded-3xl shadow-2xl backdrop-blur-xl">
+                <form id="bookingForm" class="lg:col-span-2 space-y-5" onsubmit="handlePayment(event)">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-2">Selected Vehicle</label>
+                        <input type="text" id="selectedCar" readonly placeholder="Click 'Select' on any car above" class="w-full bg-slate-950 border border-purple-900/30 rounded-xl px-4 py-3.5 text-purple-400 font-bold focus:outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-2">Full Name *</label>
+                            <input type="text" id="customerName" required placeholder="Enter your full name" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-purple-500 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-2">Phone Number *</label>
+                            <input type="tel" id="customerPhone" required placeholder="Enter phone number" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-purple-500 transition">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-2">Driving License Number *</label>
+                            <input type="text" id="licenseNumber" required placeholder="e.g. DL1420110012345" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3.5 text-white uppercase focus:outline-none focus:border-purple-500 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-2">Upload License Photo *</label>
+                            <input type="file" id="licenseImage" accept="image/*" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-400 text-sm focus:outline-none focus:border-purple-500 transition file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-purple-500/20 file:text-purple-400 hover:file:bg-purple-500/30">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-2">Pick-Up Date *</label>
+                            <input type="date" id="startDate" required onchange="calculatePrice()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-purple-500 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-2">Return Date *</label>
+                            <input type="date" id="endDate" required onchange="calculatePrice()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-purple-500 transition">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-black py-4 rounded-xl btn-glow transition mt-4">Pay & Confirm Booking</button>
+                </form>
+
+                <!-- Fare Breakdown Summary -->
+                <div class="bg-slate-950/80 p-6 rounded-2xl border border-purple-900/30 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-extrabold text-lg mb-4 text-white flex items-center gap-2">
+                            <i data-lucide="receipt" class="w-5 h-5 text-purple-400"></i> Fare Breakdown
+                        </h3>
+                        <div class="space-y-3 text-sm text-slate-400">
+                            <div class="flex justify-between"><span>Daily Rate</span><span id="summaryRate" class="text-white font-semibold">₹0</span></div>
+                            <div class="flex justify-between"><span>Duration</span><span id="summaryDays" class="text-white font-semibold">0 Day(s)</span></div>
+                            <div class="flex justify-between"><span>Security Deposit</span><span id="summaryDeposit" class="text-white font-semibold">₹0</span></div>
+                            <p class="text-[11px] text-purple-400 font-medium italic -mt-1">* Security deposit applies only to cars ₹2,000+/day (refundable).</p>
+                            <div class="flex justify-between pt-2"><span>GST (18%)</span><span id="summaryGST" class="text-white font-semibold">₹0</span></div>
+                        </div>
+                    </div>
+                    <div class="pt-6 border-t border-slate-800 mt-6">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400 text-xs font-bold uppercase">Total Payable</span>
+                            <span id="summaryTotal" class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-400">₹0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Encrypted Owner Access Modal Overlay -->
+    <div id="ownerLoginModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+        <div class="max-w-md w-full bg-slate-900/95 border border-purple-900/40 p-8 rounded-3xl backdrop-blur-xl shadow-2xl relative">
+            <button onclick="toggleOwnerModal(false)" class="absolute top-4 right-4 text-slate-400 hover:text-white transition">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <div class="w-12 h-12 bg-purple-500/10 text-purple-400 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-purple-500/20">
+                <i data-lucide="lock" class="w-6 h-6"></i>
+            </div>
+            <h2 class="text-2xl font-black text-white text-center mb-1">Owner Access Portal</h2>
+            <p class="text-slate-400 text-xs text-center mb-6">Enter valid credentials to view booking records.</p>
+            
+            <form onsubmit="handleOwnerLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-400 uppercase mb-1">Owner ID</label>
+                    <input type="text" id="ownerIdInput" required placeholder="Enter Owner ID (owner)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-400 uppercase mb-1">Password</label>
+                    <input type="password" id="ownerPasswordInput" required placeholder="Enter Password" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500">
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold py-3.5 rounded-xl transition btn-glow">
+                    Unlock Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Owner Dashboard Container Section (Hidden by default) -->
+    <section id="ownerDashboardSection" class="hidden py-20 bg-slate-950 border-t border-purple-900/30">
+        <div class="max-w-7xl mx-auto px-6 space-y-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-purple-900/20 pb-6">
+                <div>
+                    <h2 class="text-3xl font-black text-white flex items-center gap-2">
+                        <i data-lucide="shield-check" class="text-purple-400 w-8 h-8"></i> Owner Dashboard
+                    </h2>
+                    <p class="text-slate-400 text-sm flex items-center gap-2">
+                        <span>Real-time access to customer details & analytics.</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Live Auto-Sync Active
+                        </span>
+                    </p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="exportToExcel()" class="bg-emerald-600/20 border border-emerald-500/30 hover:bg-emerald-500/30 text-emerald-300 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 transition">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export Data (.xlsx)
+                    </button>
+                    <button onclick="fetchOwnerData()" class="bg-purple-600/20 border border-purple-500/30 hover:bg-purple-500/30 text-purple-300 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 transition">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Refresh Now
+                    </button>
+                    <button onclick="logoutOwner()" class="bg-red-500/20 border border-red-500/30 hover:bg-red-500/30 text-red-300 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 transition">
+                        <i data-lucide="log-out" class="w-4 h-4"></i> Lock Panel
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-10">
+                <!-- Manage Fleet: Add / Remove Cars -->
+                <div class="bg-slate-900/60 border border-purple-900/30 rounded-2xl p-6">
+                    <h3 class="text-lg font-bold text-purple-400 mb-4 flex items-center gap-2">
+                        <i data-lucide="car" class="w-5 h-5"></i> Manage Fleet (<span id="fleetCount">0</span> cars)
+                    </h3>
+
+                    <form id="addCarForm" onsubmit="handleAddCar(event)" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-400 uppercase mb-1">Car Name</label>
+                            <input type="text" id="newCarName" required placeholder="e.g. Tata Nexon" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-400 uppercase mb-1">Category</label>
+                            <select id="newCarCategory" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500">
+                                <option value="Hatchback">Hatchback</option>
+                                <option value="Sedan">Sedan</option>
+                                <option value="Compact Sedan">Compact Sedan</option>
+                                <option value="SUV">SUV</option>
+                                <option value="MPV">MPV</option>
+                                <option value="Luxury">Luxury</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-400 uppercase mb-1">Price Per Day (₹)</label>
+                            <input type="number" id="newCarPrice" required min="1" placeholder="e.g. 1800" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div class="lg:col-span-3">
+                            <label class="block text-xs font-extrabold text-slate-400 uppercase mb-1">Specs</label>
+                            <input type="text" id="newCarSpecs" required placeholder="e.g. 1.2L Turbo Petrol • 4 Door SUV" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-extrabold text-slate-400 uppercase mb-1">Car Photo (upload a file, or paste an image URL / path below)</label>
+                            <input type="file" id="newCarImageFile" accept="image/*" onchange="handleCarImageSelect(this)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-300 text-sm file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-purple-600 file:text-white file:font-bold">
+                            <input type="text" id="newCarImageUrl" placeholder="https://... or ./images/mycar.jpg" class="w-full mt-2 bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div class="flex flex-col justify-end gap-3">
+                            <img id="newCarPreview" alt="Preview" class="hidden h-24 w-full object-cover rounded-xl border border-slate-800">
+                            <button type="submit" id="addCarBtn" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold px-5 py-3 rounded-xl btn-glow transition flex items-center justify-center gap-2">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i> Add Car to Fleet
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-300">
+                            <thead class="bg-slate-950 text-slate-400 uppercase text-xs">
+                                <tr>
+                                    <th class="p-3">Photo</th>
+                                    <th class="p-3">Name</th>
+                                    <th class="p-3">Category</th>
+                                    <th class="p-3">Price/Day</th>
+                                    <th class="p-3">Specs</th>
+                                    <th class="p-3">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ownerFleetTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Month-Wise Bookings Analytics -->
+                <div class="bg-slate-900/60 border border-indigo-900/30 rounded-2xl p-6">
+                    <h3 class="text-lg font-bold text-indigo-400 mb-4 flex items-center gap-2">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5"></i> Month-Wise Booking Analytics
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-300">
+                            <thead class="bg-slate-950 text-slate-400 uppercase text-xs">
+                                <tr>
+                                    <th class="p-3">Month</th>
+                                    <th class="p-3">Total Bookings Created</th>
+                                    <th class="p-3">Active Bookings</th>
+                                    <th class="p-3">Cancellations</th>
+                                    <th class="p-3">Est. Monthly Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monthlyAnalyticsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Active Bookings -->
+                <div class="bg-slate-900/60 border border-purple-900/30 rounded-2xl p-6">
+                    <h3 class="text-lg font-bold text-emerald-400 mb-4 flex items-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i> Active Bookings (<span id="activeCount">0</span>)
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-300">
+                            <thead class="bg-slate-950 text-slate-400 uppercase text-xs">
+                                <tr>
+                                    <th class="p-3">Booking ID</th>
+                                    <th class="p-3">Customer Name</th>
+                                    <th class="p-3">Phone</th>
+                                    <th class="p-3">License No.</th>
+                                    <th class="p-3">Car Model</th>
+                                    <th class="p-3">Rental Dates</th>
+                                    <th class="p-3">Total Paid</th>
+                                    <th class="p-3">Driving License</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activeBookingsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Canceled Bookings -->
+                <div class="bg-slate-900/60 border border-red-900/30 rounded-2xl p-6">
+                    <h3 class="text-lg font-bold text-red-400 mb-4 flex items-center gap-2">
+                        <i data-lucide="x-circle" class="w-5 h-5"></i> Canceled Bookings Log (<span id="canceledCount">0</span>)
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-300">
+                            <thead class="bg-slate-950 text-slate-400 uppercase text-xs">
+                                <tr>
+                                    <th class="p-3">Booking ID</th>
+                                    <th class="p-3">Customer Name</th>
+                                    <th class="p-3">Phone</th>
+                                    <th class="p-3">Car Model</th>
+                                    <th class="p-3">Dates</th>
+                                    <th class="p-3">Canceled Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody id="canceledBookingsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Confirmation Modal -->
+    <div id="modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+        <div class="bg-slate-900 border border-purple-900/40 p-8 rounded-3xl max-w-md w-full text-center shadow-2xl">
+            <div class="w-16 h-16 bg-purple-500/10 text-purple-400 rounded-full flex items-center justify-center mx-auto mb-4 border border-purple-500/20">
+                <i data-lucide="circle-check" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-2xl font-black mb-1 text-white">Booking Confirmed!</h3>
+            <p class="text-purple-400 font-mono font-bold text-sm mb-4">Booking ID: <span id="modalBookingId"></span></p>
+
+            <div class="bg-slate-950 p-4 rounded-xl text-left text-xs space-y-2 text-slate-300 mb-6 border border-purple-900/20">
+                <p><strong>Customer:</strong> <span id="modalName"></span></p>
+                <p><strong>Car:</strong> <span id="modalCar"></span></p>
+                <p><strong>Dates:</strong> <span id="modalDates"></span></p>
+                <p><strong>Total Paid:</strong> <span id="modalTotal" class="text-purple-400 font-bold"></span></p>
+            </div>
+
+            <button onclick="downloadBookingSlip()" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold py-3 rounded-xl transition mb-3 flex items-center justify-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Save / Download Receipt
+            </button>
+            <button onclick="closeModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 rounded-xl transition">Close</button>
+        </div>
+    </div>
+
+    <script>
+        AOS.init({ duration: 800, once: false, mirror: true, offset: 120 });
+
+        let fleetData = [
+            { id: 1, name: 'Skoda Rapid', category: 'Sedan', price: 1500, img: './images/rapid.jpg', specs: '1.5L Petrol • 4 Door Sedan', anim: 'fade-up' },
+            { id: 2, name: 'Maruti Suzuki Swift', category: 'Hatchback', price: 1000, img: './images/swift.avif', specs: '1.2L Petrol • 4 Door Hatchback', anim: 'fade-up' },
+            { id: 3, name: 'Hyundai Creta', category: 'SUV', price: 1500, img: './images/creta.cms', specs: '1.5L Petrol • 4x2 SUV', anim: 'fade-up' },
+            { id: 4, name: 'Honda Amaze', category: 'Compact Sedan', price: 1500, img: './images/amaze.jpg', specs: '1.2L Petrol • 4 Door Sedan', anim: 'fade-up' },
+            { id: 5, name: 'Hyundai Verna', category: 'Sedan', price: 2000, img: './images/verna.jpg', specs: '1.5L Petrol • 4 Door Sedan', anim: 'fade-up' },
+            { id: 6, name: 'Mahindra Scorpio', category: 'SUV', price: 2000, img: './images/scorpio.avif', specs: '2.2L mHawk Turbo • 4x4 SUV', anim: 'fade-up' },
+            { id: 7, name: 'Mahindra Thar Roxx', category: 'SUV', price: 1500, img: './images/tharrox.avif', specs: '2.2L mHawk Turbo • 4x4 SUV', anim: 'fade-up' },
+            { id: 8, name: 'Mahindra XUV500', category: 'SUV', price: 2000, img: './images/xuv500.jpg', specs: '2.2L mHawk Turbo • 4x4 SUV', anim: 'fade-up' },
+            { id: 9, name: 'Toyota Fortuner', category: 'SUV', price: 3000, img: './images/fortuner.avif', specs: '2.0L Diesel • 4x4 SUV', anim: 'fade-up' },
+            { id: 10, name: 'Toyota Innova Crysta', category: 'MPV', price: 2500, img: './images/innova.avif', specs: '2.0L Diesel • 4x2 MPV', anim: 'fade-up' },
+            { id: 11, name: 'MG Astor', category: 'SUV', price: 1500, img: './images/astor.avif', specs: '1.5L Petrol • 4x2 SUV', anim: 'fade-up' },
+            { id: 12, name: 'MG Hector', category: 'SUV', price: 2000, img: './images/hector.jpg', specs: '2.0L Diesel • 4x2 SUV', anim: 'fade-up' }
+        ];
+
+        let selectedRate = 0;
+        let publicBookings = [];
+        let ownerAuthToken = null;
+        let currentBookingDetails = null;
+
+        let activeBookingsData = [];
+        let canceledBookingsData = [];
+
+        function toggleOwnerModal(show) {
+            const modal = document.getElementById('ownerLoginModal');
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }
+        }
+
+        function esc(str) {
+            return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        // Load the live fleet (including owner-added cars) from the server
+        async function fetchFleet() {
+            try {
+                const res = await fetch('/api/cars');
+                const data = await res.json();
+                if (data.success && Array.isArray(data.cars)) {
+                    fleetData = data.cars.map(c => ({ ...c, anim: 'fade-up' }));
+                }
+            } catch (err) {
+                console.error('Failed to fetch fleet:', err);
+            }
+        }
+
+        // ---------- Owner: add / remove cars ----------
+        let newCarImageData = '';
+
+        function compressImage(file, maxWidth = 900, quality = 0.8) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = reject;
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = reject;
+                    img.onload = () => {
+                        const scale = Math.min(1, maxWidth / img.width);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleCarImageSelect(input) {
+            const file = input.files[0];
+            const preview = document.getElementById('newCarPreview');
+            if (!file) {
+                newCarImageData = '';
+                preview.classList.add('hidden');
+                return;
+            }
+            try {
+                newCarImageData = await compressImage(file);
+                preview.src = newCarImageData;
+                preview.classList.remove('hidden');
+            } catch (err) {
+                newCarImageData = '';
+                alert('Could not read that image. Please try a different file.');
+            }
+        }
+
+        async function handleAddCar(e) {
+            e.preventDefault();
+            if (!ownerAuthToken) return alert('Please log in as owner first.');
+
+            const img = newCarImageData || document.getElementById('newCarImageUrl').value.trim();
+            if (!img) return alert('Please upload a car photo or enter an image URL.');
+
+            const payload = {
+                name: document.getElementById('newCarName').value.trim(),
+                category: document.getElementById('newCarCategory').value,
+                price: Number(document.getElementById('newCarPrice').value),
+                specs: document.getElementById('newCarSpecs').value.trim(),
+                img
+            };
+
+            const btn = document.getElementById('addCarBtn');
+            btn.disabled = true;
+            try {
+                const res = await fetch('/api/cars', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${ownerAuthToken}` },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    document.getElementById('addCarForm').reset();
+                    newCarImageData = '';
+                    document.getElementById('newCarPreview').classList.add('hidden');
+                    await fetchFleet();
+                    renderFleet();
+                    await fetchOwnerData();
+                    alert(`${payload.name} was added to the fleet.`);
+                } else {
+                    alert('Could not add car: ' + (data.message || 'Unknown error.'));
+                }
+            } catch (err) {
+                console.error('Add car failed:', err);
+                alert('Network error. Unable to add car.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function removeCar(id, name) {
+            if (!ownerAuthToken) return;
+            if (!confirm(`Remove "${name}" from the fleet? Existing bookings for it are kept.`)) return;
+            try {
+                const res = await fetch(`/api/cars/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${ownerAuthToken}` }
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    await fetchFleet();
+                    renderFleet();
+                    await fetchOwnerData();
+                } else {
+                    alert('Could not remove car: ' + (data.message || 'Unknown error.'));
+                }
+            } catch (err) {
+                alert('Network error. Unable to remove car.');
+            }
+        }
+
+        function renderOwnerFleetList(cars) {
+            document.getElementById('fleetCount').innerText = cars.length;
+            const tbody = document.getElementById('ownerFleetTable');
+            if (cars.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500">No cars in the fleet.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = cars.map(c => `
+                <tr class="border-t border-slate-800">
+                    <td class="p-3"><img src="${esc(c.img)}" alt="" class="w-16 h-10 object-cover rounded-md border border-slate-800"></td>
+                    <td class="p-3 font-semibold text-white">${esc(c.name)}</td>
+                    <td class="p-3">${esc(c.category)}</td>
+                    <td class="p-3">₹${Number(c.price).toLocaleString('en-IN')}</td>
+                    <td class="p-3 text-slate-400">${esc(c.specs)}</td>
+                    <td class="p-3">
+                        <button onclick='removeCar(${Number(c.id)}, ${JSON.stringify(c.name).replace(/'/g, "&#39;")})' class="bg-red-500/20 border border-red-500/30 hover:bg-red-500/30 text-red-300 font-bold px-3 py-1.5 rounded-lg text-xs transition">Remove</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function fetchPublicBookings() {
+            try {
+                await fetchFleet();
+                const res = await fetch('/api/booked-cars');
+                const data = await res.json();
+                if (data.success) {
+                    publicBookings = data.bookings || [];
+                    renderFleet();
+                }
+            } catch (err) {
+                console.error('Failed to fetch car availability:', err);
+            }
+        }
+
+        async function handleOwnerLogin(e) {
+            e.preventDefault();
+            const id = document.getElementById('ownerIdInput').value.trim();
+            const password = document.getElementById('ownerPasswordInput').value.trim();
+
+            try {
+                const res = await fetch('/api/owner/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ownerId: id, password: password })
+                });
+
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    ownerAuthToken = `${id}:${password}`;
+                    toggleOwnerModal(false);
+                    document.getElementById('ownerDashboardSection').classList.remove('hidden');
+                    document.getElementById('ownerDashboardSection').scrollIntoView({ behavior: 'smooth' });
+                    await fetchOwnerData();
+                    startOwnerAutoRefresh();
+                } else {
+                    alert('Access Denied: ' + (data.message || 'Invalid credentials.'));
+                }
+            } catch (err) {
+                console.error('Login request failed:', err);
+                alert('Authentication service error. Ensure node server.js is running.');
+            }
+        }
+
+        function logoutOwner() {
+            stopOwnerAutoRefresh();
+            ownerAuthToken = null;
+            document.getElementById('ownerIdInput').value = '';
+            document.getElementById('ownerPasswordInput').value = '';
+            document.getElementById('ownerDashboardSection').classList.add('hidden');
+        }
+
+        async function fetchOwnerData() {
+            if (!ownerAuthToken) return;
+
+            try {
+                const res = await fetch('/api/owner/booked-cars', {
+                    headers: { 'Authorization': `Bearer ${ownerAuthToken}` }
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    activeBookingsData = data.bookings || [];
+                    canceledBookingsData = data.canceledBookings || [];
+                    renderOwnerFleetList(data.cars || []);
+                    renderOwnerDashboardData(activeBookingsData, canceledBookingsData);
+                }
+            } catch (err) {
+                console.error('Error fetching owner data:', err);
+            }
+        }
+
+        function renderFleet() {
+            const grid = document.getElementById('fleetGrid');
+            grid.innerHTML = fleetData.map((car, index) => {
+                const booking = publicBookings.find(b => {
+                    const startVal = document.getElementById('startDate').value;
+                    const endVal = document.getElementById('endDate').value;
+
+                    if (!startVal || !endVal) return b.carModel === car.name;
+
+                    const reqStart = new Date(startVal);
+                    const reqEnd = new Date(endVal);
+                    const bStart = new Date(b.startDate);
+                    const bEnd = new Date(b.endDate);
+                    return b.carModel === car.name && reqStart <= bEnd && bStart <= reqEnd;
+                });
+
+                const isAvailable = !booking;
+
+                return `
+                    <div class="glass-card rounded-2xl overflow-hidden flex flex-col group ${!isAvailable ? 'border-red-500/30' : ''}" data-aos="${car.anim}" data-aos-delay="${(index % 3) * 150}">
+                        <div class="overflow-hidden relative h-52">
+                            <img src="${esc(car.img)}" alt="${esc(car.name)}" class="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-60"></div>
+                            ${!isAvailable ? `
+                                <div class="absolute inset-0 bg-slate-950/85 flex flex-col items-center justify-center gap-1 p-4">
+                                    <span class="bg-red-500/20 border border-red-500 text-red-400 font-black text-xs px-4 py-1.5 rounded-full uppercase tracking-widest shadow-lg">
+                                        Already Booked
+                                    </span>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between">
+                            <div>
+                                <span class="bg-purple-500/10 text-purple-400 text-xs font-bold px-2.5 py-1 rounded-md border border-purple-500/20">${esc(car.category)}</span>
+                                <h3 class="text-xl font-extrabold mt-2 text-white group-hover:text-purple-300 transition-colors">${esc(car.name)}</h3>
+                                <p class="text-slate-400 text-sm mt-1">${esc(car.specs)}</p>
+                            </div>
+                            <div class="flex items-center justify-between mt-6 pt-4 border-t border-slate-800">
+                                <span class="text-2xl font-black text-white">₹${car.price.toLocaleString('en-IN')}<span class="text-xs text-slate-400 font-normal">/day</span></span>
+                                <button 
+                                    onclick="selectVehicle(${JSON.stringify(car.name).replace(/"/g, '&quot;')}, ${Number(car.price)})" 
+                                    ${!isAvailable ? 'disabled class="bg-slate-800 text-slate-500 px-5 py-2.5 rounded-xl text-sm font-bold cursor-not-allowed"' : 'class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white px-5 py-2.5 rounded-xl text-sm font-bold btn-glow transition"'}
+                                >
+                                    ${isAvailable ? 'Select' : 'Unavailable'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            lucide.createIcons();
+        }
+
+        function renderOwnerDashboardData(activeBookings, canceledBookings) {
+            document.getElementById('activeCount').innerText = activeBookings.length;
+            document.getElementById('canceledCount').innerText = canceledBookings.length;
+
+            renderMonthWiseAnalytics(activeBookings, canceledBookings);
+
+            const activeTable = document.getElementById('activeBookingsTable');
+            if (activeBookings.length === 0) {
+                activeTable.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-500">No active bookings recorded.</td></tr>`;
+            } else {
+                activeTable.innerHTML = activeBookings.map(b => `
+                    <tr class="border-b border-slate-800/50">
+                        <td class="p-3 font-mono font-bold text-purple-400">${b.id}</td>
+                        <td class="p-3 font-semibold text-white">${b.customerName}</td>
+                        <td class="p-3 text-slate-300">${b.customerPhone}</td>
+                        <td class="p-3 font-mono text-xs text-slate-400">${b.licenseNumber}</td>
+                        <td class="p-3 font-bold text-white">${b.carModel}</td>
+                        <td class="p-3 text-xs text-purple-300">${b.startDate} to ${b.endDate}</td>
+                        <td class="p-3 font-bold text-emerald-400">${b.totalPrice}</td>
+                        <td class="p-3">
+                            ${b.licenseImage ? `<a href="${b.licenseImage}" target="_blank" class="text-purple-400 hover:underline text-xs flex items-center gap-1"><i data-lucide="image" class="w-3.5 h-3.5"></i> View ID Image</a>` : 'N/A'}
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            const canceledTable = document.getElementById('canceledBookingsTable');
+            if (canceledBookings.length === 0) {
+                canceledTable.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500">No canceled bookings log.</td></tr>`;
+            } else {
+                canceledTable.innerHTML = canceledBookings.map(b => `
+                    <tr class="border-b border-slate-800/50">
+                        <td class="p-3 font-mono font-bold text-red-400">${b.id}</td>
+                        <td class="p-3">${b.customerName}</td>
+                        <td class="p-3">${b.customerPhone}</td>
+                        <td class="p-3 font-semibold text-white">${b.carModel}</td>
+                        <td class="p-3 text-xs">${b.startDate} to ${b.endDate}</td>
+                        <td class="p-3 text-xs text-slate-400">${new Date(b.canceledAt).toLocaleString()}</td>
+                    </tr>
+                `).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function renderMonthWiseAnalytics(active, canceled) {
+            const monthlyStats = {};
+
+            const processBooking = (b, isCanceled) => {
+                const dateObj = new Date(b.createdAt || b.startDate);
+                if (isNaN(dateObj)) return;
+                
+                const monthYear = dateObj.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+                
+                if (!monthlyStats[monthYear]) {
+                    monthlyStats[monthYear] = { total: 0, active: 0, canceled: 0, revenue: 0 };
+                }
+
+                monthlyStats[monthYear].total += 1;
+                if (isCanceled) {
+                    monthlyStats[monthYear].canceled += 1;
+                } else {
+                    monthlyStats[monthYear].active += 1;
+                    const numericPrice = parseInt(String(b.totalPrice).replace(/[^0-9]/g, '')) || 0;
+                    monthlyStats[monthYear].revenue += numericPrice;
+                }
+            };
+
+            active.forEach(b => processBooking(b, false));
+            canceled.forEach(b => processBooking(b, true));
+
+            const analyticsTable = document.getElementById('monthlyAnalyticsTable');
+            const keys = Object.keys(monthlyStats);
+
+            if (keys.length === 0) {
+                analyticsTable.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-500">No monthly booking analytics available.</td></tr>`;
+            } else {
+                analyticsTable.innerHTML = keys.map(m => `
+                    <tr class="border-b border-slate-800/50">
+                        <td class="p-3 font-bold text-white">${m}</td>
+                        <td class="p-3 text-purple-300 font-bold">${monthlyStats[m].total}</td>
+                        <td class="p-3 text-emerald-400 font-bold">${monthlyStats[m].active}</td>
+                        <td class="p-3 text-red-400 font-bold">${monthlyStats[m].canceled}</td>
+                        <td class="p-3 text-indigo-300 font-extrabold">₹${monthlyStats[m].revenue.toLocaleString('en-IN')}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function exportToExcel() {
+            const wb = XLSX.utils.book_new();
+
+            // 1. MONTHLY FINANCIAL SUMMARY (PROFIT / LOSS / SALES)
+            const monthlyStats = {};
+
+            const processFinancials = (b, isCanceled) => {
+                const dateObj = new Date(b.createdAt || b.startDate);
+                if (isNaN(dateObj)) return;
+
+                const monthYear = dateObj.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+                if (!monthlyStats[monthYear]) {
+                    monthlyStats[monthYear] = { 
+                        totalBookings: 0, 
+                        activeBookings: 0, 
+                        canceledBookings: 0, 
+                        grossSales: 0, 
+                        refundedAmount: 0 
+                    };
+                }
+
+                const numericPrice = parseInt(String(b.totalPrice).replace(/[^0-9]/g, '')) || 0;
+                monthlyStats[monthYear].totalBookings += 1;
+
+                if (isCanceled) {
+                    monthlyStats[monthYear].canceledBookings += 1;
+                    monthlyStats[monthYear].refundedAmount += numericPrice;
+                } else {
+                    monthlyStats[monthYear].activeBookings += 1;
+                    monthlyStats[monthYear].grossSales += numericPrice;
+                }
+            };
+
+            activeBookingsData.forEach(b => processFinancials(b, false));
+            canceledBookingsData.forEach(b => processFinancials(b, true));
+
+            const financialRows = Object.keys(monthlyStats).map(month => {
+                const stats = monthlyStats[month];
+                const netProfit = stats.grossSales;
+                
+                return {
+                    'Month & Year': month,
+                    'Total Bookings Received': stats.totalBookings,
+                    'Completed/Active Rentals': stats.activeBookings,
+                    'Canceled Bookings': stats.canceledBookings,
+                    'Gross Sales Revenue (₹)': `₹${stats.grossSales.toLocaleString('en-IN')}`,
+                    'Lost Sales / Refunded (₹)': `₹${stats.refundedAmount.toLocaleString('en-IN')}`,
+                    'Net Revenue / Profit (₹)': `₹${stats.netProfit ? stats.netProfit.toLocaleString('en-IN') : stats.grossSales.toLocaleString('en-IN')}`
+                };
+            });
+
+            if (financialRows.length === 0) {
+                financialRows.push({
+                    'Month & Year': 'No Data Available',
+                    'Total Bookings Received': 0,
+                    'Completed/Active Rentals': 0,
+                    'Canceled Bookings': 0,
+                    'Gross Sales Revenue (₹)': '₹0',
+                    'Lost Sales / Refunded (₹)': '₹0',
+                    'Net Revenue / Profit (₹)': '₹0'
+                });
+            }
+
+            const wsFinancials = XLSX.utils.json_to_sheet(financialRows);
+            XLSX.utils.book_append_sheet(wb, wsFinancials, "Monthly Profit & Loss");
+
+            // 2. ALL FLEET CARS PERFORMANCE
+            const carPerformanceMap = {};
+
+            fleetData.forEach(car => {
+                carPerformanceMap[car.name] = {
+                    category: car.category,
+                    dailyRate: car.price,
+                    totalBookings: 0,
+                    activeCount: 0,
+                    canceledCount: 0,
+                    totalRevenue: 0
+                };
+            });
+
+            activeBookingsData.forEach(b => {
+                if (carPerformanceMap[b.carModel]) {
+                    carPerformanceMap[b.carModel].totalBookings += 1;
+                    carPerformanceMap[b.carModel].activeCount += 1;
+                    const numericPrice = parseInt(String(b.totalPrice).replace(/[^0-9]/g, '')) || 0;
+                    carPerformanceMap[b.carModel].totalRevenue += numericPrice;
+                }
+            });
+
+            canceledBookingsData.forEach(b => {
+                if (carPerformanceMap[b.carModel]) {
+                    carPerformanceMap[b.carModel].totalBookings += 1;
+                    carPerformanceMap[b.carModel].canceledCount += 1;
+                }
+            });
+
+            const fleetRows = Object.keys(carPerformanceMap).map(carName => {
+                const item = carPerformanceMap[carName];
+                return {
+                    'Car Model': carName,
+                    'Category': item.category,
+                    'Daily Rate (₹)': `₹${item.dailyRate}`,
+                    'Total Reservations': item.totalBookings,
+                    'Successful Rentals': item.activeCount,
+                    'Cancellations': item.canceledCount,
+                    'Total Revenue Generated (₹)': `₹${item.totalRevenue.toLocaleString('en-IN')}`
+                };
+            });
+
+            const wsFleet = XLSX.utils.json_to_sheet(fleetRows);
+            XLSX.utils.book_append_sheet(wb, wsFleet, "Fleet Sales & Usage");
+
+            // 3. ALL BOOKINGS LOG (ACTIVE + CANCELED)
+            const activeRows = activeBookingsData.map(b => ({
+                'Booking ID': b.id,
+                'Customer Name': b.customerName,
+                'Phone Number': b.customerPhone,
+                'License Number': b.licenseNumber,
+                'Car Model': b.carModel,
+                'Start Date': b.startDate,
+                'End Date': b.endDate,
+                'Total Price': b.totalPrice,
+                'Status': 'Active',
+                'Created Date': b.createdAt ? new Date(b.createdAt).toLocaleString() : ''
+            }));
+
+            const canceledRows = canceledBookingsData.map(b => ({
+                'Booking ID': b.id,
+                'Customer Name': b.customerName,
+                'Phone Number': b.customerPhone,
+                'License Number': b.licenseNumber,
+                'Car Model': b.carModel,
+                'Start Date': b.startDate,
+                'End Date': b.endDate,
+                'Total Price': b.totalPrice,
+                'Status': 'Canceled',
+                'Canceled Date': b.canceledAt ? new Date(b.canceledAt).toLocaleString() : ''
+            }));
+
+            const allBookingsCombined = [...activeRows, ...canceledRows];
+
+            if (allBookingsCombined.length > 0) {
+                const wsAllBookings = XLSX.utils.json_to_sheet(allBookingsCombined);
+                XLSX.utils.book_append_sheet(wb, wsAllBookings, "All Bookings Record");
+            }
+
+            XLSX.writeFile(wb, `DriveX_Full_Financial_Report_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        }
+
+        async function handleUserCancel(e) {
+            e.preventDefault();
+            const id = document.getElementById('userBookingIdInput').value.trim();
+            if (!id) return;
+
+            try {
+                const res = await fetch(`/api/cancel-booking/${id}`, {
+                    method: 'DELETE'
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    alert(`Booking (${id}) cancelled successfully! The car is now available.`);
+                    document.getElementById('userBookingIdInput').value = '';
+                    await fetchPublicBookings();
+                    if (ownerAuthToken) await fetchOwnerData();
+                } else {
+                    alert('Cancellation failed: ' + (data.message || 'Booking ID not found.'));
+                }
+            } catch (err) {
+                alert('Network error. Unable to connect to server.');
+            }
+        }
+
+        function selectVehicle(name, price) {
+            document.getElementById('selectedCar').value = name;
+            selectedRate = price;
+            calculatePrice();
+            document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function calculatePrice() {
+            setDateDefaults();
+            renderFleet();
+
+            if (!selectedRate) return;
+
+            const startVal = document.getElementById('startDate').value;
+            const endVal = document.getElementById('endDate').value;
+            
+            if (!startVal || !endVal) return;
+
+            const start = new Date(startVal);
+            const end = new Date(endVal);
+            let days = 1;
+
+            if (end > start) {
+                days = Math.ceil(Math.abs(end - start) / (1000 * 60 * 60 * 24));
+            }
+
+            const deposit = selectedRate >= 2000 ? 5000 : 0;
+            const baseFare = selectedRate * days;
+            const gst = Math.round(baseFare * 0.18);
+            const total = baseFare + gst + deposit;
+
+            document.getElementById('summaryRate').innerText = `₹${selectedRate.toLocaleString('en-IN')}`;
+            document.getElementById('summaryDays').innerText = `${days} Day(s)`;
+            document.getElementById('summaryDeposit').innerText = `₹${deposit.toLocaleString('en-IN')}`;
+            document.getElementById('summaryGST').innerText = `₹${gst.toLocaleString('en-IN')}`;
+            document.getElementById('summaryTotal').innerText = `₹${total.toLocaleString('en-IN')}`;
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const maxWidth = 1200;
+                        const scaleSize = maxWidth / img.width;
+                        
+                        if (scaleSize < 1) {
+                            canvas.width = maxWidth;
+                            canvas.height = img.height * scaleSize;
+                        } else {
+                            canvas.width = img.width;
+                            canvas.height = img.height;
+                        }
+
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.7));
+                    };
+                    img.onerror = error => reject(error);
+                };
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        async function handlePayment(event) {
+            event.preventDefault();
+
+            if (!selectedRate) {
+                alert('Please select an available car from the fleet above first.');
+                return;
+            }
+
+            const selectedCarName = document.getElementById('selectedCar').value;
+            const startVal = document.getElementById('startDate').value;
+            const endVal = document.getElementById('endDate').value;
+
+            const isBooked = publicBookings.some(b => {
+                if (b.carModel !== selectedCarName) return false;
+                const reqStart = new Date(startVal);
+                const reqEnd = new Date(endVal);
+                const bStart = new Date(b.startDate);
+                const bEnd = new Date(b.endDate);
+                return reqStart <= bEnd && bStart <= reqEnd;
+            });
+
+            if (isBooked) {
+                alert('This car is already reserved for the selected dates. Please choose different dates or another vehicle.');
+                return;
+            }
+
+            const licenseNo = document.getElementById('licenseNumber').value.trim();
+            const licenseFile = document.getElementById('licenseImage').files[0];
+
+            if (!licenseNo || !licenseFile) {
+                alert('Please provide your driving license details and upload an image.');
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.innerText = "Uploading & Processing...";
+            btn.disabled = true;
+
+            try {
+                const licenseImageBase64 = await fileToBase64(licenseFile);
+
+                const payload = {
+                    customerName: document.getElementById('customerName').value,
+                    customerPhone: document.getElementById('customerPhone').value,
+                    licenseNumber: licenseNo,
+                    licenseImage: licenseImageBase64,
+                    carModel: selectedCarName,
+                    startDate: startVal,
+                    endDate: endVal,
+                    totalPrice: document.getElementById('summaryTotal').innerText
+                };
+
+                const res = await fetch('/api/book-car', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    currentBookingDetails = data.booking;
+
+                    document.getElementById('modalBookingId').innerText = data.booking.id;
+                    document.getElementById('modalName').innerText = data.booking.customerName;
+                    document.getElementById('modalCar').innerText = data.booking.carModel;
+                    document.getElementById('modalDates').innerText = `${data.booking.startDate} to ${data.booking.endDate}`;
+                    document.getElementById('modalTotal').innerText = data.booking.totalPrice;
+
+                    await fetchPublicBookings();
+                    if (ownerAuthToken) await fetchOwnerData();
+
+                    document.getElementById('modal').classList.remove('hidden');
+                    document.getElementById('modal').classList.add('flex');
+                } else {
+                    alert('Booking Failed: ' + (data.message || 'Vehicle unavailable.'));
+                    await fetchPublicBookings();
+                }
+            } catch (err) {
+                alert('Failed to send booking request to backend.');
+            } finally {
+                btn.innerText = "Pay & Confirm Booking";
+                btn.disabled = false;
+            }
+        }
+
+        function downloadBookingSlip() {
+            if (!currentBookingDetails) return;
+
+            const text = `=========================================
+            DRIVEX LUXURY CAR RENTAL RECEIPT
+=========================================
+Booking ID    : ${currentBookingDetails.id}
+Customer Name : ${currentBookingDetails.customerName}
+Phone Number  : ${currentBookingDetails.customerPhone}
+License No.   : ${currentBookingDetails.licenseNumber}
+Car Model     : ${currentBookingDetails.carModel}
+Dates         : ${currentBookingDetails.startDate} to ${currentBookingDetails.endDate}
+Total Amount  : ${currentBookingDetails.totalPrice}
+Booking Date  : ${new Date(currentBookingDetails.createdAt).toLocaleString()}
+
+* Keep your Booking ID to manage or cancel your reservation.
+=========================================`;
+
+            const blob = new Blob([text], { type: 'text/plain' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `DriveX_Booking_${currentBookingDetails.id}.txt`;
+            link.click();
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('flex');
+            document.getElementById('modal').classList.add('hidden');
+
+            document.getElementById('bookingForm').reset();
+            document.getElementById('selectedCar').value = '';
+            selectedRate = 0;
+            setDateDefaults();
+
+            document.getElementById('summaryRate').innerText = '₹0';
+            document.getElementById('summaryDays').innerText = '0 Day(s)';
+            document.getElementById('summaryDeposit').innerText = '₹0';
+            document.getElementById('summaryGST').innerText = '₹0';
+            document.getElementById('summaryTotal').innerText = '₹0';
+
+            fetchPublicBookings();
+        }
+
+        // Today's date (local time zone) as YYYY-MM-DD
+        function getTodayString() {
+            const d = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        }
+
+        // Pick-up date defaults to today and updates automatically; past dates are blocked
+        function setDateDefaults() {
+            const today = getTodayString();
+            const startEl = document.getElementById('startDate');
+            const endEl = document.getElementById('endDate');
+            startEl.min = today;
+            if (!startEl.value || startEl.value < today) startEl.value = today;
+            endEl.min = startEl.value;
+            if (endEl.value && endEl.value < endEl.min) endEl.value = '';
+
+            // Keep the top-of-page date picker mirroring the booking form
+            const heroStart = document.getElementById('heroStartDate');
+            const heroEnd = document.getElementById('heroEndDate');
+            if (heroStart && heroEnd) {
+                heroStart.min = today;
+                heroStart.value = startEl.value;
+                heroEnd.min = startEl.value;
+                heroEnd.value = endEl.value;
+            }
+        }
+
+        // Dates chosen at the top of the page flow into the booking form
+        function syncFromHero() {
+            document.getElementById('startDate').value = document.getElementById('heroStartDate').value;
+            document.getElementById('endDate').value = document.getElementById('heroEndDate').value;
+            calculatePrice();
+        }
+
+        function checkAvailability() {
+            if (!document.getElementById('heroEndDate').value) {
+                alert('Please choose a return date first.');
+                document.getElementById('heroEndDate').focus();
+                return;
+            }
+            syncFromHero();
+            document.getElementById('fleet').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Automatic Background Polling Engine (Every 5 seconds)
+        // Auto-refresh runs ONLY while the owner is logged in; the customer page loads once.
+        let ownerRefreshTimer = null;
+
+        function startOwnerAutoRefresh() {
+            stopOwnerAutoRefresh();
+            ownerRefreshTimer = setInterval(() => {
+                if (ownerAuthToken) fetchOwnerData();
+            }, 5000);
+        }
+
+        function stopOwnerAutoRefresh() {
+            if (ownerRefreshTimer) {
+                clearInterval(ownerRefreshTimer);
+                ownerRefreshTimer = null;
+            }
+        }
+
+        lucide.createIcons();
+        setDateDefaults();
+        fetchPublicBookings();
+    </script>
+</body>
+</html>
